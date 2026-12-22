@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "downloadyt",
+  "version": "1.0.0",
+  "description": "Descarga videos de YouTube en MP4 o MP3 con un solo botón.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwJTuKsaV8qqAqCSHhCQbGvnlru8wfdi8HfQFn2ITSxPJ77GvfPehs8m/xsILhb23zKp2NylYp0/8GRhdW1IBalOkwmXupFgLuO41JzdWdIegr0dBTSyhP0KNoxzISkXecko2zTi2vgKoWxQCDJpAxvDAHv6PZeZWinWY31nr9uhzvau2FpGEVofzC5kn5RTQvlo7Sj5O49RrZDKKFP2hb1J1RpKAACXIJDqCkHO4RQaJ+cWnUSHjIZKvfwP9c/6tDkyGCee14EN3lv3g+aLCCmUm5YzZh5pzEM6IgXs5A8qsMbAu9Ih3lPq7tH+RSatmxERy1F6xZaZOZYHuULon2wIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ]
+    }
+  ]
+}
