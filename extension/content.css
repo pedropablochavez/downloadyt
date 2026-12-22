@@ -1,9 +1,23 @@
 .dyt {
+  --dyt-text: #0f0f0f;
+  --dyt-muted: #606060;
+  --dyt-surface: #fff;
+  --dyt-fill: #0000000d;
+  --dyt-hover: #0000001a;
+
   position: relative;
   width: fit-content;
   margin: 8px 0 4px;
   font: 500 14px/20px Roboto, Arial, sans-serif;
-  color: var(--yt-spec-text-primary, #0f0f0f);
+  color: var(--dyt-text);
+}
+
+html[dark] .dyt {
+  --dyt-text: #f1f1f1;
+  --dyt-muted: #aaa;
+  --dyt-surface: #282828;
+  --dyt-fill: #ffffff1a;
+  --dyt-hover: #ffffff33;
 }
 
 .dyt button {
@@ -23,14 +37,14 @@
   height: 36px;
   padding: 0 16px;
   border-radius: 18px;
-  background: var(--yt-spec-badge-chip-background, #0000000d);
+  background: var(--dyt-fill);
   font-variant-numeric: tabular-nums;
 }
 
 .dyt .dyt-button:hover:enabled,
 .dyt .dyt-option:hover,
 .dyt .dyt-tab[aria-pressed='true'] {
-  background: var(--yt-spec-button-chip-background-hover, #0000001a);
+  background: var(--dyt-hover);
 }
 
 .dyt .dyt-button:disabled {
@@ -46,7 +60,7 @@
   margin-top: 8px;
   padding: 8px;
   border-radius: 12px;
-  background: var(--yt-spec-menu-background, #fff);
+  background: var(--dyt-surface);
   box-shadow: 0 4px 32px #0000001a;
 }
 
@@ -78,6 +92,6 @@
 .dyt-status {
   margin: 0;
   padding: 8px 12px;
-  color: var(--yt-spec-text-secondary, #606060);
+  color: var(--dyt-muted);
   font-weight: 400;
 }
