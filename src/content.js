@@ -15,9 +15,9 @@ function currentVideoId() {
 
 function hostError(reason) {
   if (reason?.includes('has exited')) {
-    return 'El programa auxiliar se cerró. Vuelve a abrir instalar.bat';
+    return 'El programa auxiliar se cerró. Vuelve a ejecutar el instalador';
   }
-  return 'Falta un paso: abre instalar.bat en la carpeta de downloadyt y reintenta';
+  return 'Falta un paso: ejecuta el instalador de downloadyt y reintenta';
 }
 
 function request(message, onMessage) {

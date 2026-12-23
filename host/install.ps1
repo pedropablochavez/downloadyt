@@ -1,3 +1,4 @@
+# Uses only what Constrained Language Mode allows: no .NET method calls.
 $ErrorActionPreference = 'Stop'
 
 $hostName = 'com.downloadyt.host'
@@ -17,11 +18,11 @@ function Find-Program($name) {
 $folders = foreach ($name in $packages.Keys) {
     if (-not (Find-Program $name)) {
         if (-not (Find-Program 'winget')) {
-            throw 'Falta winget. Instala "Instalador de aplicacion" desde Microsoft Store y vuelve a abrir instalar.bat.'
+            throw 'Falta winget. Instala "Instalador de aplicacion" desde Microsoft Store y vuelve a intentarlo.'
         }
         Write-Host "Instalando $name..."
         winget install --exact --id $packages[$name] --source winget --accept-source-agreements --accept-package-agreements | Out-Host
-        $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+        $env:Path = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').Path + ';' + (Get-ItemProperty 'HKCU:\Environment').Path
     }
     $program = Find-Program $name
     if (-not $program) { throw "No se pudo instalar $name" }
@@ -36,14 +37,13 @@ node "%~dp0host.js"
 "@ | Out-File $launcher -Encoding oem
 
 $manifest = Join-Path $hostFolder "$hostName.json"
-$json = @{
+@{
     name            = $hostName
     description     = 'downloadyt'
-    path            = $launcher
+    path            = 'host.cmd'
     type            = 'stdio'
     allowed_origins = @("chrome-extension://$extensionId/")
-} | ConvertTo-Json
-[IO.File]::WriteAllText($manifest, $json)
+} | ConvertTo-Json | Out-File $manifest -Encoding ascii
 
 foreach ($browser in 'Google\Chrome', 'Microsoft\Edge', 'BraveSoftware\Brave-Browser', 'Chromium') {
     $key = "HKCU:\Software\$browser\NativeMessagingHosts\$hostName"
