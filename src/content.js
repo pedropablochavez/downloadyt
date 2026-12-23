@@ -13,6 +13,13 @@ function currentVideoId() {
   return new URLSearchParams(location.search).get('v');
 }
 
+function hostError(reason) {
+  if (reason?.includes('has exited')) {
+    return 'El programa auxiliar se cerró. Vuelve a abrir instalar.bat';
+  }
+  return 'Falta un paso: abre instalar.bat en la carpeta de downloadyt y reintenta';
+}
+
 function request(message, onMessage) {
   const port = chrome.runtime.connect();
   let settled = false;
@@ -20,10 +27,7 @@ function request(message, onMessage) {
     if (settled) return;
     settled = reply.type !== 'progress';
     if (reply.type === 'closed') {
-      const error = reply.error
-        ? 'No se pudo abrir el host. Ejecuta install.ps1'
-        : 'El host se cerró antes de terminar';
-      onMessage({ type: 'error', error });
+      onMessage({ type: 'error', error: hostError(reply.error) });
     } else {
       onMessage(reply);
     }

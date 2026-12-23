@@ -9,24 +9,20 @@ Los archivos se guardan en tu carpeta `Descargas`.
 
 ## Instalación (Windows)
 
-1. Descarga o clona este repositorio en una carpeta que no vayas a mover.
-2. Abre PowerShell en esa carpeta y ejecuta:
+1. **[Descarga el ZIP](https://github.com/pedropablochavez/downloadyt/archive/refs/heads/main.zip)** y descomprímelo (clic derecho, **Extraer todo**) en un lugar donde lo vayas a dejar.
+2. Abre la carpeta y haz doble clic en **`instalar.bat`**. Instala lo que falte y, al terminar, te muestra la carpeta ya seleccionada. Si Windows avisa que protegió tu PC, pulsa **Más información** y **Ejecutar de todas formas**.
+3. Abre `chrome://extensions`, activa el **Modo de desarrollador** y arrastra esa carpeta a la página.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\install.ps1
-   ```
-
-   El script instala con winget lo que falte (Node.js, ffmpeg y yt-dlp) y registra el host para tu usuario.
-3. Abre `chrome://extensions`, activa el **Modo de desarrollador**, pulsa **Cargar descomprimida** y elige la carpeta `extension`.
-
-Si mueves la carpeta, vuelve a ejecutar `install.ps1`.
+Recarga YouTube y listo. Si mueves la carpeta, repite los pasos 2 y 3.
 
 ## Cómo funciona
 
-YouTube sirve el video y el audio de alta calidad por separado, y una extensión no puede unirlos por sí sola. El botón envía la petición a un pequeño programa local (`host/`), que usa [yt-dlp](https://github.com/yt-dlp/yt-dlp) para descargar y ffmpeg para unir o convertir.
+YouTube sirve el video y el audio de alta calidad por separado, y una extensión no puede unirlos por sí sola. El botón envía la petición a un pequeño programa local (`host/`), que `instalar.bat` registra en tu usuario. Ese programa usa Node.js, [yt-dlp](https://github.com/yt-dlp/yt-dlp) para descargar y ffmpeg para unir o convertir.
 
 ## Problemas frecuentes
 
+- **Aparece «Falta un paso» o «No se pudo abrir el host»:** haz doble clic en `instalar.bat` y vuelve a intentarlo.
+- **Actualizaste desde una versión que usaba la carpeta `extension`:** quita la extensión anterior y repite la instalación.
 - **Las descargas dejan de funcionar:** YouTube cambia a menudo. Actualiza con `winget upgrade yt-dlp.yt-dlp`.
 - **Un MP4 en 1440p o 4K no se abre:** esas calidades usan VP9 o AV1. Ábrelo con VLC.
 - **Videos privados o con restricción de edad:** no son compatibles, porque la extensión no usa tu sesión.

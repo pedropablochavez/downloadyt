@@ -2,7 +2,8 @@ $ErrorActionPreference = 'Stop'
 
 $hostName = 'com.downloadyt.host'
 $extensionId = 'cehmhemeffjijiehfpaanfnmlnnkhaad'
-$hostFolder = Join-Path $PSScriptRoot 'host'
+$hostFolder = $PSScriptRoot
+$extensionFolder = Split-Path $hostFolder
 $packages = [ordered]@{
     'node'   = 'OpenJS.NodeJS.LTS'
     'ffmpeg' = 'Gyan.FFmpeg'
@@ -15,6 +16,10 @@ function Find-Program($name) {
 
 $folders = foreach ($name in $packages.Keys) {
     if (-not (Find-Program $name)) {
+        if (-not (Find-Program 'winget')) {
+            throw 'Falta winget. Instala "Instalador de aplicacion" desde Microsoft Store y vuelve a abrir instalar.bat.'
+        }
+        Write-Host "Instalando $name..."
         winget install --exact --id $packages[$name] --source winget --accept-source-agreements --accept-package-agreements | Out-Host
         $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
     }
@@ -46,4 +51,10 @@ foreach ($browser in 'Google\Chrome', 'Microsoft\Edge', 'BraveSoftware\Brave-Bro
     Set-Item $key $manifest
 }
 
-Write-Host "Listo. Carga la carpeta 'extension' desde chrome://extensions."
+Write-Host ''
+Write-Host 'Listo. Ultimo paso, si aun no cargaste la extension:'
+Write-Host '  1. Abre chrome://extensions y activa el Modo de desarrollador.'
+Write-Host '  2. Arrastra a esa pagina la carpeta que acaba de quedar seleccionada:'
+Write-Host "     $extensionFolder"
+explorer.exe "/select,`"$extensionFolder`""
+exit 0
