@@ -36,6 +36,34 @@ function request(message, onMessage) {
   port.postMessage(message);
 }
 
+// The watch page already lists the qualities, which is much faster than starting yt-dlp.
+async function pageQualities(videoId) {
+  const response = await fetch(`/watch?v=${videoId}`, { signal: AbortSignal.timeout(5000) });
+  const html = await response.text();
+  const json = html.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});(?:var|<\/script)/s)?.[1];
+  const player = JSON.parse(json);
+  if (player.videoDetails.videoId !== videoId) throw new Error('Otro video');
+
+  const byHeight = new Map();
+  for (const { height, fps, qualityLabel } of player.streamingData.adaptiveFormats) {
+    if (!height || !qualityLabel || fps <= byHeight.get(height)?.fps) continue;
+    byHeight.set(height, { fps, label: qualityLabel.split(' ')[0] });
+  }
+  if (!byHeight.size) throw new Error('Sin calidades');
+  return [...byHeight]
+    .sort(([a], [b]) => b - a)
+    .map(([value, { label }]) => ({ value, label }));
+}
+
+function hostQualities(videoId) {
+  return new Promise((resolve, reject) => {
+    request({ action: 'qualities', videoId }, (message) => {
+      if (message.type === 'qualities') resolve(message.qualities);
+      else reject(new Error(message.error));
+    });
+  });
+}
+
 function createMenu(videoId, onPick) {
   const menu = element('div', 'dyt-menu');
   const tabs = element('div', 'dyt-tabs');
@@ -46,6 +74,7 @@ function createMenu(videoId, onPick) {
   let format = 'mp4';
   let mp4Options = null;
   let mp4Status = '';
+  let loading = false;
 
   const optionButton = ({ value, label }) => {
     const item = element('button', 'dyt-option', label);
@@ -72,19 +101,23 @@ function createMenu(videoId, onPick) {
     tabs.append(tab);
   }
 
-  const load = () => {
-    if (!mp4Options) {
-      mp4Status = 'Buscando calidades…';
-      request({ action: 'qualities', videoId }, (message) => {
-        if (message.type === 'qualities') mp4Options = message.qualities;
-        else mp4Status = message.error;
-        render();
-      });
+  const load = async () => {
+    if (mp4Options || loading) return;
+    loading = true;
+    mp4Status = 'Buscando calidades…';
+    render();
+    try {
+      mp4Options = await pageQualities(videoId).catch(() => hostQualities(videoId));
+    } catch (error) {
+      mp4Status = error.message;
     }
+    loading = false;
     render();
   };
 
-  return { menu, load };
+  const showError = (error) => list.replaceChildren(element('p', 'dyt-status', error));
+
+  return { menu, load, render, showError };
 }
 
 function showProgress(button, message) {
@@ -103,13 +136,16 @@ function createDownloader(videoId) {
   const button = element('button', 'dyt-button', 'Descargar');
   root.dataset.videoId = videoId;
 
-  const { menu, load } = createMenu(videoId, (format, quality) => {
+  const { menu, load, render, showError } = createMenu(videoId, (format, quality) => {
     setOpen(false);
     button.disabled = true;
     button.title = '';
     button.textContent = 'Iniciando…';
     request({ action: 'download', videoId, format, quality }, (message) => {
       showProgress(button, message);
+      if (message.type !== 'error') return;
+      showError(message.error);
+      setOpen(true);
     });
   });
 
@@ -119,9 +155,13 @@ function createDownloader(videoId) {
   }
 
   button.addEventListener('click', () => {
-    if (menu.hidden) load();
+    if (menu.hidden) {
+      render();
+      load();
+    }
     setOpen(menu.hidden);
   });
+  button.addEventListener('pointerenter', load);
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || menu.hidden) return;
     setOpen(false);
